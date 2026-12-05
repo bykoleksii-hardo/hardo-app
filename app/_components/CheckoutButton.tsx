@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PAYMENTS_ENABLED, PAYMENTS_PAUSED_MESSAGE } from '@/lib/billing/flags';
 
 type Status = 'idle' | 'loading' | 'error';
 
@@ -38,6 +39,14 @@ export function CheckoutButton({
   }
 
   const disabled = status === 'loading';
+
+  if (!PAYMENTS_ENABLED) {
+    return (
+      <span className="inline-flex items-center text-[13.5px] text-ink-2 border border-line px-5 py-2.5 rounded-full">
+        {PAYMENTS_PAUSED_MESSAGE}
+      </span>
+    );
+  }
 
   return (
     <span className="inline-flex flex-col items-start gap-1">

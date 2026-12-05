@@ -6,6 +6,7 @@ import LandingHeader from '@/app/(landing)/_components/Header';
 import LandingFooter from '@/app/(landing)/_components/Footer';
 import { CheckoutButton } from '@/app/_components/CheckoutButton';
 import { ManagePlanButton } from '@/app/profile/account/billing-buttons';
+import { PAYMENTS_ENABLED } from '@/lib/billing/flags';
 
 export const metadata: Metadata = {
   title: 'Upgrade \u2014 HARDO',
@@ -28,12 +29,16 @@ export default async function UpgradePage() {
           <div className="max-w-page mx-auto px-6 pt-20 pb-16">
             <div className="kicker anim-rise d1 mb-3">Account {'\u00b7'} Subscription</div>
             <h1 className="anim-rise d2 font-serif text-[44px] md:text-[58px] font-light leading-[1.05] tracking-[-0.022em] max-w-3xl">
-              {isPaid ? 'You\u2019re on HARDO. Unlimited.' : 'Switch to HARDO. Unlimited interviews.'}
+              {isPaid
+                ? 'You\u2019re on HARDO. Unlimited.'
+                : PAYMENTS_ENABLED ? 'Switch to HARDO. Unlimited interviews.' : 'New subscriptions are paused.'}
             </h1>
             <p className="anim-rise d3 mt-5 text-ink-2 max-w-2xl leading-relaxed">
               {isPaid
                 ? 'Your subscription is active. Manage billing or cancel anytime below \u2014 access continues through the end of the current period.'
-                : 'One plan, $14.99 a month, billed monthly. Cancel anytime. No annual lock-in.'}
+                : PAYMENTS_ENABLED
+                  ? 'One plan, $14.99 a month, billed monthly. Cancel anytime. No annual lock-in.'
+                  : 'We\u2019re not taking new subscriptions at the moment. Your free interview is still available.'}
             </p>
           </div>
         </section>

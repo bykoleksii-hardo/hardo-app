@@ -3,11 +3,17 @@ import { getSupabaseServer } from '@/lib/supabase/server';
 import { createCheckoutSession } from '@/lib/lemonsqueezy';
 import { withLogging, logger } from '@/lib/observability';
 import { rateLimitTake, rateLimitSubject, rateLimitedResponse } from '@/lib/rate-limit';
+import { PAYMENTS_ENABLED, PAYMENTS_PAUSED_MESSAGE } from '@/lib/billing/flags';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export const POST = withLogging('POST /api/billing/checkout', async (_req: Request, _ctx: { requestId: string }) => {
+  // Hard gate: no new LemonSqueezy checkouts while payments are switched off.
+  if (!PAYMENTS_ENABLED) {
+    return NextResponse.json({ error: 'payments_disabled', message: PAYMENTS_PAUSED_MESSAGE }, { status: 403 });
+  }
+
   const supabase = await getSupabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
