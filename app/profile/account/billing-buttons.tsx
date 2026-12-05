@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { formatApiError, type ApiErrorShape } from '@/lib/observability/api-client';
+import { PAYMENTS_ENABLED, PAYMENTS_PAUSED_MESSAGE } from '@/lib/billing/flags';
 
 type Status = 'idle' | 'loading' | 'error';
 
@@ -78,6 +79,14 @@ export function UpgradeButton() {
       setStatus('error');
       setMsg('Network error. Try again.');
     }
+  }
+
+  if (!PAYMENTS_ENABLED) {
+    return (
+      <p className="text-[12px] tracking-[0.04em] text-ink/60 border border-ink/15 px-4 py-3 rounded-sm self-start">
+        {PAYMENTS_PAUSED_MESSAGE}
+      </p>
+    );
   }
 
   return (
